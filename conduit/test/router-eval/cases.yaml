@@ -1,0 +1,167 @@
+# Router evaluation cases.
+#
+# These were written before the router was tuned, and against the four seed
+# agents only. If you tune the router, do not edit a case to make it pass -
+# either the agent's description and routing rules are wrong, or the case is.
+#
+# `expect` is the agent id that should handle the message.
+# `history` supplies prior turns, oldest first, for follow-up and stickiness cases.
+# `sticky` names the agent the thread was already on, for cases that test that
+#   a generic follow-up does not lose the current agent.
+
+cases:
+  # --- coder -----------------------------------------------------------------
+  - prompt: "This test fails about one run in five and I can't see why. Here's the trace."
+    expect: coder
+  - prompt: "Refactor this function so it doesn't nest three callbacks deep."
+    expect: coder
+  - prompt: "What's the idiomatic way to do dependency injection in TypeScript?"
+    expect: coder
+  - prompt: "Why does my build fail with 'cannot find module' only in CI?"
+    expect: coder
+  - prompt: "Review this pull request for correctness problems."
+    expect: coder
+  - prompt: "Write a regex that matches an ISO date but not a datetime."
+    expect: coder
+  - prompt: "Explain the difference between Promise.all and Promise.allSettled."
+    expect: coder
+  - prompt: "I'm getting a segfault in this Rust function. Any idea what's wrong?"
+    expect: coder
+  - prompt: "How do I write a unit test for code that reads from stdin?"
+    expect: coder
+  - prompt: "Should this be a class or a closure? Here's how it's used."
+    expect: coder
+  - prompt: "npm install keeps resolving two versions of the same package."
+    expect: coder
+  - prompt: "Convert this callback-based function to async/await."
+    expect: coder
+
+  # --- vault -----------------------------------------------------------------
+  - prompt: "Make a note about today's design decision and link it to the Conduit MOC."
+    expect: vault
+  - prompt: "What did I write about sleep debt in my vault?"
+    expect: vault
+  - prompt: "Find my notes tagged #reading from last month."
+    expect: vault
+  - prompt: "Add a frontmatter tag to the note on habit stacking."
+    expect: vault
+  - prompt: "Do I already have a note on this, or should I make a new one?"
+    expect: vault
+  - prompt: "Create an atomic note for the idea I just described and wikilink it."
+    expect: vault
+  - prompt: "Which of my notes link to [[Second Brain]]?"
+    expect: vault
+  - prompt: "Summarize what my daily notes say about last week."
+    expect: vault
+  - prompt: "Rename this note and fix the backlinks that point at it."
+    expect: vault
+  - prompt: "I wrote something about this months ago in Obsidian. Find it."
+    expect: vault
+
+  # --- homelab ---------------------------------------------------------------
+  - prompt: "My reverse proxy returns 502 for one container but not the others."
+    expect: homelab
+  - prompt: "How should I lay out VLANs so IoT devices can't reach my NAS?"
+    expect: homelab
+  - prompt: "Write a Compose file for this service with a healthcheck."
+    expect: homelab
+  - prompt: "What's a sane backup strategy for a single-node homelab?"
+    expect: homelab
+  - prompt: "The container starts and immediately exits with code 1."
+    expect: homelab
+  - prompt: "My TLS certificate isn't renewing automatically. Where do I look?"
+    expect: homelab
+  - prompt: "Should I use ZFS or mdadm for this four-disk array?"
+    expect: homelab
+  - prompt: "systemctl says the unit is active but nothing is listening on the port."
+    expect: homelab
+  - prompt: "How do I point a subdomain at a service running on my LAN?"
+    expect: homelab
+  - prompt: "Docker is eating all my disk. What's safe to prune?"
+    expect: homelab
+
+  # --- general ---------------------------------------------------------------
+  - prompt: "What's the difference between a mutex and a semaphore, conceptually?"
+    expect: general
+  - prompt: "Help me think through whether to rent or buy."
+    expect: general
+  - prompt: "Draft a short message declining a meeting invite."
+    expect: general
+  - prompt: "Why does coffee taste bitter when it's over-extracted?"
+    expect: general
+  - prompt: "Summarize the argument for and against daylight saving time."
+    expect: general
+  - prompt: "I have three hours and no energy. What should I do with the evening?"
+    expect: general
+  - prompt: "Explain what a bond yield curve inversion actually means."
+    expect: general
+  - prompt: "Rewrite this paragraph so it's less pompous."
+    expect: general
+  - prompt: "What questions should I be asking before agreeing to this?"
+    expect: general
+  - prompt: "Give me three names for a project that routes messages to agents."
+    expect: general
+
+  # --- explicit addressing always wins ---------------------------------------
+  - prompt: "@coder what's a good backup strategy for my NAS?"
+    expect: coder
+    note: "The mention overrides content that reads as homelab."
+  - prompt: "@vault refactor this typescript function"
+    expect: vault
+    note: "The mention overrides content that reads as coder."
+  - prompt: "@general my docker compose file won't start"
+    expect: general
+  - prompt: "@homelab what did I write about backups in my vault?"
+    expect: homelab
+
+  # --- follow-ups must not lose the current agent ----------------------------
+  - prompt: "ok do that"
+    expect: coder
+    sticky: coder
+    history:
+      - role: user
+        content: "Refactor this function so it doesn't nest three callbacks deep."
+      - role: assistant
+        content: "Here's a version using async/await instead."
+  - prompt: "try again"
+    expect: homelab
+    sticky: homelab
+    history:
+      - role: user
+        content: "My reverse proxy returns 502 for one container."
+      - role: assistant
+        content: "Check whether the container is on the proxy's Docker network."
+  - prompt: "that didn't work"
+    expect: vault
+    sticky: vault
+    history:
+      - role: user
+        content: "Find my notes tagged #reading."
+      - role: assistant
+        content: "I found three notes with that tag."
+  - prompt: "what about the other one?"
+    expect: coder
+    sticky: coder
+    history:
+      - role: user
+        content: "Which of these two functions is faster?"
+      - role: assistant
+        content: "The second one, because it avoids the intermediate array."
+
+  # --- genuine topic shifts must leave the current agent ---------------------
+  - prompt: "Different subject: my Docker containers can't reach the internet."
+    expect: homelab
+    sticky: coder
+    history:
+      - role: user
+        content: "Refactor this TypeScript function."
+      - role: assistant
+        content: "Here's the refactored version."
+  - prompt: "Forget that for now - make a note about what we just decided."
+    expect: vault
+    sticky: homelab
+    history:
+      - role: user
+        content: "Should I use ZFS or mdadm?"
+      - role: assistant
+        content: "ZFS, for the checksumming alone."

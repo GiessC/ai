@@ -1,0 +1,37 @@
+id: general
+name: General
+description: >-
+  Handles open-ended conversation, explanation, reasoning, planning, drafting,
+  summarizing, brainstorming, and any question that does not clearly belong to a
+  specialist. This is the fallback agent. It does NOT write or debug code, does
+  NOT read or write the Obsidian vault, and does NOT answer server, Docker, or
+  networking administration questions - it delegates those instead.
+enabled: true
+role: default
+systemPrompt: "file:prompts/general.md"
+temperature: 0.7
+maxToolTurns: 6
+timeoutMs: 120000
+
+tools:
+  allow:
+    - "memory__*"
+    - "handoff"
+
+routing:
+  keywords: []
+  patterns: []
+  examples:
+    - "What's the difference between a mutex and a semaphore?"
+    - "Help me think through whether to rent or buy."
+    - "Draft a short message declining a meeting invite."
+    - "Summarize what we decided earlier."
+    - "Why does coffee taste bitter when it's over-extracted?"
+  priority: -10
+
+handoff:
+  canReceive: true
+  canInitiate: true
+
+memory:
+  scope: shared

@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+.git
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+coverage
+test
+docs

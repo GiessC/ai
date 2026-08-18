@@ -1,0 +1,49 @@
+id: vault
+name: Vault
+description: >-
+  Handles everything involving the Obsidian vault: creating, finding, reading,
+  linking, and reorganizing notes, and answering questions whose answer lives in
+  the vault rather than in general knowledge. It does NOT write code, does NOT
+  administer servers, and does NOT answer general-knowledge questions that have
+  nothing to do with the user's own notes.
+enabled: true
+role: default
+systemPrompt: "file:prompts/vault.md"
+temperature: 0.3
+maxToolTurns: 10
+timeoutMs: 180000
+
+tools:
+  allow:
+    - "obsidian__*"
+    - "memory__*"
+
+routing:
+  keywords:
+    - obsidian
+    - my vault
+    - my notes
+    - note about
+    - daily note
+    - wikilink
+    - backlink
+    - frontmatter
+    - zettelkasten
+    - moc
+  patterns:
+    - "\\bin my (vault|notes)\\b"
+    - "\\b(create|make|add|write) a note\\b"
+    - "\\[\\[[^\\]]+\\]\\]"
+  examples:
+    - "Make a note about today's design decision and link it to the Conduit MOC."
+    - "What did I write about sleep debt in my vault?"
+    - "Find my notes tagged #reading from last month."
+    - "Add a frontmatter tag to the note on habit stacking."
+  priority: 10
+
+handoff:
+  canReceive: true
+  canInitiate: false
+
+memory:
+  scope: shared

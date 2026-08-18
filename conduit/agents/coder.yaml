@@ -1,0 +1,59 @@
+id: coder
+name: Coder
+description: >-
+  Handles writing, reviewing, refactoring, and debugging code; reading stack
+  traces and error output; explaining APIs, libraries, and language semantics;
+  and software design and architecture questions. It does NOT administer
+  servers, containers, or networks, and does NOT read or write Obsidian notes.
+enabled: true
+role: default
+systemPrompt: "file:prompts/coder.md"
+temperature: 0.2
+maxToolTurns: 8
+timeoutMs: 180000
+
+tools:
+  allow:
+    - "memory__search"
+    - "fs__*"
+  deny:
+    - "fs__write_file"
+    - "fs__edit_file"
+    - "fs__create_directory"
+    - "fs__move_file"
+
+routing:
+  keywords:
+    - typescript
+    - javascript
+    - python
+    - rust
+    - golang
+    - refactor
+    - stack trace
+    - stacktrace
+    - traceback
+    - compiler error
+    - unit test
+    - regex
+    - async/await
+    - null pointer
+    - segfault
+  patterns:
+    - "\\b(function|const|class|interface|import|def|fn|struct)\\s+\\w+"
+    - "```[a-z]*\\n"
+    - "\\b(npm|pnpm|yarn|pip|cargo|go)\\s+(install|add|run|test|build)\\b"
+    - "\\bwhy (does|is) (my|this) (code|function|test|build)\\b"
+  examples:
+    - "This test fails intermittently, here's the trace."
+    - "Refactor this function to avoid the nested callbacks."
+    - "What's the idiomatic way to do dependency injection in TypeScript?"
+    - "Review this pull request for correctness problems."
+  priority: 5
+
+handoff:
+  canReceive: true
+  canInitiate: false
+
+memory:
+  scope: shared

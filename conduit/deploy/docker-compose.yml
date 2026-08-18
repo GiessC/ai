@@ -1,0 +1,43 @@
+# Conduit alone. The inference endpoints it talks to are declared in
+# conduit.config.yaml and may live anywhere - on this host, on the LAN, or
+# behind a hosted API. Nothing about them belongs in this file.
+#
+# The chat UI is deployed separately and is not Conduit's concern; see
+# docs/deployment/ for a worked example of running one alongside.
+
+services:
+  conduit:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: conduit:latest
+    container_name: conduit
+    restart: unless-stopped
+    ports:
+      - "${CONDUIT_PORT:-8080}:8080"
+    environment:
+      CONDUIT_CONFIG: /app/conduit.config.yaml
+      CONDUIT_DB_PATH: /app/data/conduit.db
+      CONDUIT_HOST: 0.0.0.0
+      CONDUIT_LOG_LEVEL: ${CONDUIT_LOG_LEVEL:-info}
+      # Endpoints are injected rather than baked in, so retargeting inference is
+      # an env change and a restart.
+      DEFAULT_URL: ${DEFAULT_URL}
+      DEFAULT_MODEL: ${DEFAULT_MODEL}
+      DEFAULT_KEY: ${DEFAULT_KEY:-}
+      FAST_URL: ${FAST_URL}
+      FAST_MODEL: ${FAST_MODEL}
+      FAST_KEY: ${FAST_KEY:-}
+      OBSIDIAN_API_KEY: ${OBSIDIAN_API_KEY:-}
+      OBSIDIAN_BASE_URL: ${OBSIDIAN_BASE_URL:-}
+    volumes:
+      - ../conduit.config.yaml:/app/conduit.config.yaml:ro
+      - ../agents:/app/agents:ro
+      - ../prompts:/app/prompts:ro
+      - conduit-data:/app/data
+    # Reaching an inference endpoint on the Docker host itself.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  conduit-data:

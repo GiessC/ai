@@ -1,0 +1,62 @@
+id: homelab
+name: Homelab
+description: >-
+  Handles self-hosting and server administration: Docker and Compose, reverse
+  proxies, TLS certificates, DNS, VLANs and firewalls, NAS and storage, backups,
+  systemd, and diagnosing services that will not start or are unreachable on the
+  network. It does NOT write application code and does NOT touch the Obsidian
+  vault.
+enabled: true
+role: default
+systemPrompt: "file:prompts/homelab.md"
+temperature: 0.3
+maxToolTurns: 8
+timeoutMs: 180000
+
+tools:
+  allow:
+    - "memory__*"
+    - "fetch__*"
+
+routing:
+  keywords:
+    - docker
+    - docker compose
+    - kubernetes
+    - reverse proxy
+    - nginx
+    - caddy
+    - traefik
+    - systemd
+    - firewall
+    - vlan
+    - subnet
+    - dns record
+    - port forward
+    - tls certificate
+    - lets encrypt
+    - nas
+    - zfs
+    - raid
+    - backup
+    - homelab
+    - self-host
+    - self-hosted
+  patterns:
+    - "\\bdocker\\s+(run|ps|logs|exec|build|compose)\\b"
+    - "\\bsystemctl\\s+(start|stop|status|enable|restart)\\b"
+    - "\\bport\\s+\\d{2,5}\\b.*\\b(open|closed|refused|listening)\\b"
+    - "\\b(502|504)\\s+(bad gateway|gateway timeout)\\b"
+  examples:
+    - "My reverse proxy returns 502 for one container but not the others."
+    - "How should I lay out VLANs so IoT devices can't reach my NAS?"
+    - "Write a Compose file for this service with a healthcheck."
+    - "What's a sane backup strategy for a single-node homelab?"
+  priority: 8
+
+handoff:
+  canReceive: true
+  canInitiate: false
+
+memory:
+  scope: shared

@@ -1,0 +1,111 @@
+# Conduit configuration.
+#
+# Every path here is resolved relative to this file. Every ${VAR} is read from
+# the environment, with ${VAR:-fallback} supplying a default.
+#
+# Nothing in this file names an inference engine, a GPU, or a machine on
+# purpose: which server answers a role is a deployment decision, and swapping it
+# is an edit here, never a code change. See docs/deployment/ for worked examples.
+
+name: conduit
+
+gateway:
+  host: "${CONDUIT_HOST:-0.0.0.0}"
+  port: 8080
+  request_timeout_ms: 180000
+  # off | inline | reasoning
+  status_events: inline
+  auth:
+    enabled: false
+    token: "${CONDUIT_AUTH_TOKEN:-}"
+
+providers:
+  capability_ttl_ms: 600000
+  # Used for context-budget math when an endpoint will not report its own.
+  assumed_context: 8192
+  probe_timeout_ms: 8000
+  probe_on_boot: true
+
+# Roles express intent, not hardware. `default` and `fast` must both resolve or
+# startup fails. They may point at the same endpoint - that is the simplest
+# valid deployment and it is expected to work.
+roles:
+  default:
+    endpoints:
+      - url: "${DEFAULT_URL:-http://127.0.0.1:8081}"
+        model: "${DEFAULT_MODEL:-default}"
+        apiKey: "${DEFAULT_KEY:-}"
+  fast:
+    endpoints:
+      - url: "${FAST_URL:-http://127.0.0.1:8081}"
+        model: "${FAST_MODEL:-default}"
+        apiKey: "${FAST_KEY:-}"
+  # Additional roles are free-form. Agents reference them by name and no code
+  # knows they exist:
+  #
+  # code:
+  #   endpoints:
+  #     - url: "${CODE_URL}"
+  #       model: "${CODE_MODEL}"
+
+router:
+  enabled: true
+  default_agent: general
+  min_confidence: 0.55
+  sticky_turns: 6
+  classifier_timeout_ms: 15000
+  max_agents_warn: 8
+  description_overlap_warn: 0.6
+
+agent:
+  # null derives the budget from the endpoint's probed context length.
+  context_budget_tokens: null
+  context_budget_ratio: 0.7
+  default_max_tool_turns: 8
+  default_timeout_ms: 120000
+  # 2 means one sub-agent, which cannot hand off again.
+  max_handoff_depth: 2
+
+memory:
+  auto_inject_k: 3
+  max_fact_chars: 2000
+
+store:
+  path: "${CONDUIT_DB_PATH:-./data/conduit.db}"
+  trace_retention_days: 30
+
+registry:
+  dir: ./agents
+  prompts_dir: ./prompts
+  watch: true
+  debounce_ms: 300
+
+mcp:
+  servers:
+    # Every entry is disabled by default so a fresh checkout boots without
+    # needing any external process. Enable the ones you actually run.
+    - id: obsidian
+      enabled: false
+      transport: stdio
+      command: npx
+      args: ["-y", "obsidian-mcp-server"]
+      env:
+        OBSIDIAN_API_KEY: "${OBSIDIAN_API_KEY:-}"
+        OBSIDIAN_BASE_URL: "${OBSIDIAN_BASE_URL:-http://127.0.0.1:27123}"
+
+    - id: fs
+      enabled: false
+      transport: stdio
+      command: npx
+      # Read-only by convention: list only paths you are willing to expose.
+      args: ["-y", "@modelcontextprotocol/server-filesystem", "${CODE_ROOT:-/srv/code}"]
+
+    - id: fetch
+      enabled: false
+      transport: stdio
+      command: uvx
+      args: ["mcp-server-fetch"]
+
+logging:
+  level: "${CONDUIT_LOG_LEVEL:-info}"
+  pretty: false
